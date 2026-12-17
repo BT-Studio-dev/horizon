@@ -1,2 +1,2 @@
-version=0.2.40
-request=java-llvmpipe-low-memory-1
+version=0.2.110
+request=windows-7-legacy-0.2.110
