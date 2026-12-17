@@ -145,7 +145,7 @@ pub fn fabric(text: &str) -> Result<JarInfo, String> {
         .into_iter()
         .flatten()
         .map(|(id, _)| id.clone())
-        .filter(|id| !NOT_MODS.contains(&id.as_str()) && !id.starts_with("fabric"))
+        .filter(|id| !NOT_MODS.contains(&id.as_str()))
         .collect();
     Ok(JarInfo {
         mod_id: s("id"),
@@ -299,11 +299,20 @@ mandatory = true
     fn reads_fabric_metadata() {
         let info = fabric(
             r#"{"id": "gem", "version": "3", "name": "Gem", "license": ["MIT", "Apache-2.0"],
-                "depends": {"fabricloader": "*", "fabric-api": "*", "minecraft": "1.21.1", "cloth-config": "*"}}"#,
+                "depends": {"fabricloader": "*", "fabric-api": "*", "fabric-language-kotlin": ">=1.0", "fabrication": "*", "minecraft": "26.3", "java": ">=25", "cloth-config": "*"},
+                "recommends": {"optional": "*"}}"#,
         )
         .unwrap();
         assert_eq!(info.license, "MIT OR Apache-2.0");
-        assert_eq!(info.depends, ["cloth-config"]);
+        assert_eq!(
+            info.depends,
+            [
+                "cloth-config",
+                "fabric-api",
+                "fabric-language-kotlin",
+                "fabrication"
+            ]
+        );
     }
 
     #[test]

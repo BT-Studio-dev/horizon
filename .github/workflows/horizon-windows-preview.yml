@@ -1,0 +1,82 @@
+name: Horizon Windows preview
+
+# Preview builds from this branch; no Mojang game files or sign-in secrets are included.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['arena/**']
+    paths:
+      - '.github/workflows/horizon-windows-preview.yml'
+      - 'crates/horizon-port-pack/**'
+      - 'launcher/src/browser/**'
+
+permissions:
+  contents: read
+
+env:
+  HORIZON_TELEMETRY_URL: 'off'
+  RUSTFLAGS: -C target-feature=+crt-static
+
+jobs:
+  game:
+    name: Windows game
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test Fabric importer
+        run: cargo test --locked -p horizon-port-pack --lib fabric
+      - name: Build game and preparation tools
+        run: cargo build --locked --profile fast -p horizon-client --bin horizon-client --bin horizon-ctl -p horizon-prepare --bin horizon-prepare
+      - name: Check command-line startup
+        shell: pwsh
+        run: |
+          & target/fast/horizon-client.exe --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & target/fast/horizon-prepare.exe --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload Windows game preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-windows-game-preview-x64
+          path: |
+            target/fast/horizon-client.exe
+            target/fast/horizon-ctl.exe
+            target/fast/horizon-prepare.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  launcher:
+    name: Windows launcher
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      # Optional public app ID configured by the repository owner; no sign-in when unset.
+      HORIZON_MSA_CLIENT_ID: ${{ vars.HORIZON_MSA_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build launcher with Fabric importer changes
+        working-directory: launcher
+        run: cargo build --release --locked
+      - name: Check command-line startup
+        working-directory: launcher
+        shell: pwsh
+        env:
+          HORIZON_LAUNCHER_NO_SELF_UPDATE: '1'
+          HORIZON_LAUNCHER_HOME: ${{ runner.temp }}/horizon-preview-smoke
+        run: |
+          & target/release/horizon-launcher.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload Windows launcher preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-windows-launcher-preview-x64
+          path: launcher/target/release/horizon-launcher.exe
+          if-no-files-found: error
+          retention-days: 30

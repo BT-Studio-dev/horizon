@@ -345,6 +345,24 @@ displayName = "Ruby"
     }
 
     #[test]
+    fn fabric_check_reports_api_and_other_required_mods() {
+        let dir = temp("fabric-dependencies");
+        let metadata = br#"{"schemaVersion":1,"id":"ruby","version":"1.0","depends":{"minecraft":"26.3","fabricloader":"*","fabric-api":"*","fabric-language-kotlin":"*"}}"#;
+        let blockstate = br#"{"variants":{"":{"model":"ruby:block/ruby_block"}}}"#;
+        let files = [
+            ("fabric.mod.json", metadata.as_slice()),
+            ("assets/ruby/blockstates/ruby_block.json", blockstate.as_slice()),
+        ];
+        let c = check(&jar(&dir, &files), &dir.join("out")).unwrap();
+        assert_eq!(c.loader, "fabric");
+        assert_eq!(c.depends, ["fabric-api", "fabric-language-kotlin"]);
+        let saved: Check =
+            serde_json::from_slice(&fs::read(dir.join("out/check.json")).unwrap()).unwrap();
+        assert_eq!(saved.depends, c.depends);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn recipes_for_left_out_blocks_are_left_out_too() {
         let dir = temp("left-out");
         let odd = br#"{"variants": {"wobble=1": {"model": "ruby:block/odd"}}}"#;

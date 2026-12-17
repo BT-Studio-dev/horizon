@@ -33,7 +33,9 @@ Before a mod is offered for install, the launcher reads its jar. For each result
 install (the newest for 26.3; with **Show everything**, else the newest for 1.21 or later, the versions port-pack
 upgrades from), downloads that file with the checks below, and runs `horizon-port-pack check` on it
 ([modpacks.md](modpacks.md#the-pipeline-horizon-port-pack)): the jar is carried over into a folder content mod and its
-class files are read, not run, for what the carry can't take. Two checks run at once; the row says **Checking** until
+class files are read, not run, for what the carry can't take. Fabric metadata checks retain required
+mods such as `fabric-api` and `fabric-language-kotlin`; recognizing a dependency does not make its
+Java code run. Two checks run at once; the row says **Checking** until
 its answer comes.
 
 - **Works**: content only. Its blocks, items, recipes, loot, tags and worldgen port, and its code only registers
@@ -45,7 +47,7 @@ its answer comes.
 - **Doesn't run**: nothing to port (performance mods, libraries, everything in code), a jar made for 1.20 or older,
   or a mod id with characters Horizon mods can't use (`fabric-api`). Never offered for install.
 
-The answer is kept in `mod-browser/checks-1/<checksum>/` under the game folder, with the carry when something
+The answer is kept in `mod-browser/checks-2/<checksum>/` under the game folder, with the carry when something
 ports; the jar itself isn't kept. A file is checked once. On ten 26.3 jars a check took 0.2 to 3 s (24 s for an
 18 MB jar with 9,360 recipes).
 
