@@ -1521,6 +1521,13 @@ fn has_version(root: &Path, id: &str) -> Result<bool, String> {
     Ok(dir.join(format!("{id}.json")).is_file() && dir.join(format!("{id}.jar")).is_file())
 }
 
+/// A loader profile inherits the base game's jar; Fabric and Quilt normally write only JSON
+/// under the profile id, not a second client jar.
+fn has_loader_profile(root: &Path, id: &str) -> Result<bool, String> {
+    let dir = root.join("versions").join(mojang::relative(id)?);
+    Ok(dir.join(format!("{id}.json")).is_file())
+}
+
 /// A Minecraft folder on this PC that already holds version `id`, to start from instead of
 /// downloading it: the one chosen in the launcher, else Horizon's own, else any launcher's own
 /// (`minecraft_folders`, in its order). Files are read as they are, as Minecraft reads them;
@@ -1560,7 +1567,7 @@ fn java_minecraft(
         has_version(dir, id).unwrap_or(false)
             && profile
                 .as_deref()
-                .is_none_or(|p| has_version(dir, p).unwrap_or(false))
+                .is_none_or(|p| has_loader_profile(dir, p).unwrap_or(false))
     };
     if starts_in(&own) {
         return Ok(own);
@@ -1582,7 +1589,7 @@ fn java_minecraft(
     if let Some(dir) = installed_minecraft(id, log) {
         let loader_there = profile
             .as_deref()
-            .is_none_or(|p| has_version(&dir, p).unwrap_or(false));
+            .is_none_or(|p| has_loader_profile(&dir, p).unwrap_or(false));
         if loader_there {
             return Ok(dir);
         }
@@ -1635,7 +1642,7 @@ pub fn java_game(
     let mut start = game.minecraft.clone();
     if let Some(loader) = &game.loader {
         start = loader.kind.profile_id(&loader.version, &game.minecraft);
-        if !has_version(&minecraft, &start)? {
+        if !has_loader_profile(&minecraft, &start)? {
             // Horizon installs a loader only in its own folder: another launcher's install is
             // read as it is, so its loader has to be the one that launcher made.
             if minecraft != own {

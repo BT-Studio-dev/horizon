@@ -83,3 +83,23 @@ fn selected_jdk_reaches_external_preparers() {
     );
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn inherited_loader_profile_does_not_require_its_own_jar() {
+    let root = std::env::temp_dir().join(format!(
+        "horizon-loader-profile-{}", std::process::id()
+    ));
+    let base = root.join("versions/26.3");
+    let profile = root.join("versions/fabric-loader-0.20.1-26.3");
+    fs::create_dir_all(&base).unwrap();
+    fs::create_dir_all(&profile).unwrap();
+    fs::write(base.join("26.3.json"), b"{}").unwrap();
+    assert!(!has_version(&root, "26.3").unwrap());
+    fs::write(base.join("26.3.jar"), b"jar").unwrap();
+    assert!(has_version(&root, "26.3").unwrap());
+    assert!(!has_loader_profile(&root, "fabric-loader-0.20.1-26.3").unwrap());
+    fs::write(profile.join("fabric-loader-0.20.1-26.3.json"), b"{}").unwrap();
+    assert!(has_loader_profile(&root, "fabric-loader-0.20.1-26.3").unwrap());
+    assert!(!has_version(&root, "fabric-loader-0.20.1-26.3").unwrap());
+    fs::remove_dir_all(root).unwrap();
+}
