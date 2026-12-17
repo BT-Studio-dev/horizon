@@ -66,6 +66,26 @@ fn modern() -> Value {
 }
 
 #[test]
+fn java_can_choose_its_own_heap_without_a_launcher_xmx() {
+    let dir = scratch("auto-heap");
+    let player = player();
+    let launch = Launch {
+        minecraft: &dir,
+        game_dir: &dir,
+        natives: &dir,
+        java: &dir,
+        memory_mb: None,
+        jvm_args: &[],
+        player: &player,
+        os: "windows",
+        window: None,
+        server: None,
+    };
+    let command = command(&modern(), &launch).unwrap();
+    assert!(!args(&command).iter().any(|arg| arg.starts_with("-Xmx")));
+}
+
+#[test]
 fn a_modern_version_gets_its_rules_placeholders_and_classpath() {
     let dir = scratch("modern");
     let (mc, game, natives) = (dir.join("mc"), dir.join("game"), dir.join("natives"));
@@ -77,7 +97,7 @@ fn a_modern_version_gets_its_rules_placeholders_and_classpath() {
         game_dir: &game,
         natives: &natives,
         java: &java,
-        memory_mb: 6144,
+        memory_mb: Some(6144),
         jvm_args: &extra,
         player: &p,
         os,
@@ -179,7 +199,7 @@ fn an_old_version_gets_its_natives_and_assets_by_name() {
         game_dir: &game,
         natives: &natives,
         java: &java,
-        memory_mb: 2048,
+        memory_mb: Some(2048),
         jvm_args: &[],
         player: &p,
         os: "osx",
@@ -264,7 +284,7 @@ fn a_loader_profile_plays_on_its_game_version() {
         game_dir: &game,
         natives: &natives,
         java: &java,
-        memory_mb: 4096,
+        memory_mb: Some(4096),
         jvm_args: &[],
         player: &p,
         os: "linux",
@@ -341,7 +361,7 @@ fn a_window_size_and_a_server_to_join() {
         game_dir: &game,
         natives: &natives,
         java: &java,
-        memory_mb: 4096,
+        memory_mb: Some(4096),
         jvm_args: &[],
         player: &p,
         os: "linux",

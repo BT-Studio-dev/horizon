@@ -277,7 +277,7 @@ fn a_moved_official_server_moves_the_players_entry_once() {
         &home,
         &[
             ("Old", "horizon.bunchy7s.dev"),
-            ("New", "play.playhorizon.dev"),
+            ("New", "sg-sgp05.altare.global:25394"),
         ],
         "horizon.bunchy7s.dev",
     );
@@ -321,14 +321,27 @@ fn a_moved_official_server_moves_the_players_entry_once() {
     list.save(&home).unwrap();
     add_official_default(&home).unwrap();
     assert_eq!(shown(&home), [("SMP".into(), new.into())]);
+
+    // The previously offered Horizon address moves to Wilderness Bound as well.
+    let home = scratch("moved-playhorizon");
+    offered_at(
+        &home,
+        &[("My server", "play.playhorizon.dev")],
+        "play.playhorizon.dev",
+    );
+    add_official_default(&home).unwrap();
+    assert_eq!(shown(&home), [("My server".into(), new.into())]);
 }
 
 #[test]
 fn the_official_address_comes_from_links_json() {
     // The defaults: the new host, and the old one to move from.
     let defaults = Links::default();
-    assert_eq!(defaults.official_server, "play.playhorizon.dev");
-    assert_eq!(defaults.official_server_previous, ["horizon.bunchy7s.dev"]);
+    assert_eq!(defaults.official_server, "sg-sgp05.altare.global:25394");
+    assert_eq!(
+        defaults.official_server_previous,
+        ["horizon.bunchy7s.dev", "play.playhorizon.dev"]
+    );
     // The file on main says the same.
     let file = Links::parse(include_str!("../../links.json"));
     assert_eq!(file, defaults);

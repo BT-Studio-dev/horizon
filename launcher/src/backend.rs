@@ -554,13 +554,19 @@ impl Links {
     }
 }
 
-/// The links from main, or the built-in ones when offline.
+/// The community links from upstream, with this build's own server configuration.
 pub fn links() -> Links {
     let url = format!("https://raw.githubusercontent.com/{REPO}/main/launcher/links.json");
-    get(&url)
+    let mut links = get(&url)
         .ok()
         .and_then(|r| r.into_string().ok())
-        .map_or_else(Links::default, |text| Links::parse(&text))
+        .map_or_else(Links::default, |text| Links::parse(&text));
+    // The upstream server is not this build's server. Do not let its live links move a
+    // player's list back to upstream after we offer Wilderness Bound.
+    let configured = Links::parse(include_str!("../links.json"));
+    links.official_server = configured.official_server;
+    links.official_server_previous = configured.official_server_previous;
+    links
 }
 
 /// The launcher's data folder; `HORIZON_LAUNCHER_HOME` overrides it (for tests and scripts).
@@ -1688,9 +1694,7 @@ pub fn java_game(
             game_dir: &instance.home,
             natives: &natives,
             java: &runtime.java(),
-            memory_mb: game.memory_mb.unwrap_or_else(|| {
-                crate::instances::default_memory_mb(crate::launch::total_memory_mb())
-            }),
+            memory_mb: game.heap_limit(crate::launch::total_memory_mb()),
             jvm_args: &jvm_args,
             player: &player,
             os: crate::java_launch::os_name(),
@@ -3236,9 +3240,11 @@ fn launcher_asset_running_from(appimage: bool) -> Option<&'static str> {
     launcher_asset_for(appimage, false)
 }
 
-/// Development builds and `HORIZON_LAUNCHER_NO_SELF_UPDATE` never replace themselves.
+/// Development and preview builds, and `HORIZON_LAUNCHER_NO_SELF_UPDATE`, never replace themselves.
 pub fn self_update_allowed() -> bool {
-    !cfg!(debug_assertions) && std::env::var_os("HORIZON_LAUNCHER_NO_SELF_UPDATE").is_none()
+    !cfg!(debug_assertions)
+        && option_env!("HORIZON_LAUNCHER_PREVIEW") != Some("1")
+        && std::env::var_os("HORIZON_LAUNCHER_NO_SELF_UPDATE").is_none()
 }
 
 /// The version in `horizon-launcher --version`'s output (`horizon-launcher 0.1.5`).

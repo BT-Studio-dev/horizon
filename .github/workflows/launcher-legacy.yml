@@ -84,6 +84,12 @@ jobs:
             fi
             publish=true
           fi
+          # Branch builds are previews, not releases. Make that visible and avoid the
+          # Cargo.toml fallback version, which can be mistaken for an old release.
+          if [[ "$GITHUB_REF" != refs/heads/main && -z "$version" ]]; then
+            base=$(sed -n 's/^version=[[:space:]]*//p' "$release_file" | head -1 | tr -d '\r[:space:]')
+            version="${base:-0.0.0}-preview"
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
           echo "Legacy release: publish=$publish version=$version" >> "$GITHUB_STEP_SUMMARY"
@@ -106,6 +112,8 @@ jobs:
       # the system allocator, because bundled mimalloc runs __popcnt64
       # unguarded on MSVC x64 and a Core 2 Duo has no POPCNT.
       HORIZON_LAUNCHER_LEGACY: "1"
+      # Preview builds must not replace themselves with an unrelated release.
+      HORIZON_LAUNCHER_PREVIEW: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
       HORIZON_MSA_CLIENT_ID: ${{ vars.HORIZON_MSA_CLIENT_ID }}
       HORIZON_CURSEFORGE_API_KEY: ${{ secrets.HORIZON_CURSEFORGE_API_KEY }}
       HORIZON_LAUNCHER_VERSION: ${{ needs.release-request.outputs.version }}

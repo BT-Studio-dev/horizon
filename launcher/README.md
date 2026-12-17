@@ -117,7 +117,9 @@ The opening, then Play ([clip](docs/opening.webm)):
 - **Maximum memory**: a row on Home, per instance: a slider and a box that takes `4096`, `4gb`, or nothing
   for no limit (the default), saved at once. For Horizon it goes to the game as
   `HORIZON_MEMORY_LIMIT_MB` ([what it does](../docs/native-client.md#ram-limit)); a Java instance's sets
-  `-Xmx`, starting at half the computer's memory (up to 4096 MB) until a value is chosen.
+  `-Xmx`, starting at half the computer's memory (up to 4096 MB) until a value is chosen. For a Java
+  instance, choosing no limit omits the launcher's `-Xmx`; Java still chooses its own heap limit, and
+  an `-Xmx` in the player's extra JVM arguments still applies.
 - **Launch options**: Home's Instance row has **Launch…**: per instance, a shell command run in its
   folder before the game (the game starts only if it succeeds), a wrapper the game runs through
   (`nice -n 5`), and environment variables (`NAME=value OTHER="two words"`), kept in
@@ -159,8 +161,9 @@ The opening, then Play ([clip](docs/opening.webm)):
   <name>`.
 - **Accent and Home background**: on top of Dark, Light or System, Settings > Launcher picks an
   accent (Horizon's violet, blue, teal, green, amber, red or pink) and a picture of the player's
-  own behind Home (PNG, JPEG or WebP, cropped to fill; **Landscape** brings Horizon's back). An
-  accent turns the violet tokens to its hue, then darkens or lightens them just enough to keep
+  own behind Home (PNG, JPEG or WebP, cropped to fill; **Landscape** restores the default). On the
+  Windows 7 Legacy build the default is a solid colour instead of the animated landscape, to reduce
+  rendering work; a chosen picture still works. An accent turns the violet tokens to its hue, then darkens or lightens them just enough to keep
   white on the Play button at 4.5:1 and the accent at 3:1 on every background (a test holds every
   accent in both looks to it). The picture is copied into the data folder.
   `horizon-launcher settings accent NAME`, `settings background PATH|default`.

@@ -9,6 +9,7 @@ fn main() {
     println!("cargo:rerun-if-changed={ico}");
     println!("cargo:rerun-if-changed={d3d10_hlsl}");
     println!("cargo:rerun-if-env-changed=HORIZON_LAUNCHER_LEGACY");
+    println!("cargo:rerun-if-env-changed=HORIZON_LAUNCHER_PREVIEW");
     println!("cargo:rerun-if-env-changed=GPUI_FXC_PATH");
     #[cfg(windows)]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {

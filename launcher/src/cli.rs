@@ -2855,7 +2855,9 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
                     java.home = None;
                 }
                 java.home = home.or(java.home.take());
-                java.memory_mb = memory.or(java.memory_mb);
+                if let Some(memory) = memory {
+                    java.set_heap_limit(Some(memory));
+                }
                 if let Some(args) = args {
                     java.jvm_args = args.trim().to_string();
                 }

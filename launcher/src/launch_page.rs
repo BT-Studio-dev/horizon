@@ -128,9 +128,9 @@ impl Launcher {
 
     /// The value under the pointer. Saving waits until the mouse comes up.
     fn pick_memory(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) {
-        let Some(instance) = self.selected_instance().cloned() else {
+        if self.selected_instance().is_none() {
             return;
-        };
+        }
         let slider = &mut self.memory_slider;
         let Some(area) = slider.area.get() else {
             return;
@@ -143,10 +143,7 @@ impl Launcher {
         let total = slider.total();
         let picked = launch::memory_at((across / width).clamp(0., 1.), total);
         slider.saved = None;
-        slider.dragging = Some(match instance.java {
-            Some(_) => picked.or(Some(total)),
-            None => picked,
-        });
+        slider.dragging = Some(picked);
         cx.notify();
     }
 
@@ -164,14 +161,19 @@ impl Launcher {
 
     fn save_memory(&mut self, id: &str, memory: Option<u32>) {
         let saved = instances::edit(id, |m| match &mut m.java {
-            Some(java) => java.memory_mb = memory,
+            Some(java) => java.set_heap_limit(memory),
             None => m.launch.set_memory_limit(memory),
         });
+        let is_java = instances::list()
+            .iter()
+            .find(|instance| instance.id == id)
+            .is_some_and(|instance| instance.java.is_some());
         self.memory_slider.saved = Some(saved.map(|_| match memory {
             Some(mb) => trf(
                 "Saved: the next Play uses at most {mb} MB.",
                 &[("mb", &mb.to_string())],
             ),
+            None if is_java => tr("Saved: Java chooses its heap size on the next Play.").to_string(),
             None => tr("Saved: no memory limit on the next Play.").to_string(),
         }));
         self.reload_instances();
@@ -181,10 +183,7 @@ impl Launcher {
     /// none saved shows the heap Play will give it on this computer.
     fn saved_memory(instance: &instances::Instance, total_mb: u32) -> Option<u32> {
         match &instance.java {
-            Some(java) => Some(
-                java.memory_mb
-                    .unwrap_or_else(|| instances::default_memory_mb(total_mb)),
-            ),
+            Some(java) => java.heap_limit(total_mb),
             None => instance.launch.memory_limit(),
         }
     }
@@ -260,7 +259,7 @@ impl Launcher {
             .then(|| text(theme::LABEL).text_color(t.ink_soft).child("MB"));
         let input = self.field(Field::MemoryLimit, tr("No limit"), 120., cx);
         let about = match java {
-            Some(_) => "How much memory Java may use (-Xmx). Set it too low and the game can crash.",
+            Some(_) => "Maximum Java heap (-Xmx). No limit lets Java choose its own heap size; Java may still impose a limit. Set it too low and the game can crash.",
             None => "The game stays under this. Very low values make it slower, and it crashes only if it can't run at all. Change it while playing with /ramlimit.",
         };
         let track = div()

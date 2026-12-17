@@ -4510,16 +4510,23 @@ impl Render for Launcher {
         if self.opening.is_none() && window.focused(cx).is_none() {
             window.focus(&self.root_focus, cx);
         }
-        let (sky, next) = self.sky.render(
-            &t.night,
-            (size.width.into(), size.height.into()),
-            window.scale_factor(),
-            window.is_window_active(),
-            Instant::now(),
-        );
-        if let Some(next) = next {
-            self.wake_sky(next, cx);
-        }
+        // Legacy Windows 7 machines often render through software. A solid background avoids
+        // the sky sprites, blending and recurring redraw timer on those machines.
+        let sky = if backend::IS_LEGACY_BUILD {
+            None
+        } else {
+            let (sky, next) = self.sky.render(
+                &t.night,
+                (size.width.into(), size.height.into()),
+                window.scale_factor(),
+                window.is_window_active(),
+                Instant::now(),
+            );
+            if let Some(next) = next {
+                self.wake_sky(next, cx);
+            }
+            Some(sky)
+        };
         let topbar = self.topbar(cx);
         let sidebar = self.sidebar(window, cx);
         let mut root = div()
@@ -4679,8 +4686,12 @@ impl Render for Launcher {
             .flex_col()
             .relative()
             .size_full()
-            .bg(t.side)
-            .child(sky)
+            .bg(if backend::IS_LEGACY_BUILD {
+                t.page
+            } else {
+                t.side
+            })
+            .children(sky)
             .children(titlebar::render(&t, window))
             .child(root.flex_1().min_h_0())
             .children(titlebar::resize_handles(window))

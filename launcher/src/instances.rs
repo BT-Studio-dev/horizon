@@ -169,6 +169,9 @@ pub struct JavaGame {
     /// The most memory the game may use, in MiB (`-Xmx`); none: [`default_memory_mb`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub memory_mb: Option<u32>,
+    /// Let Java select its own heap size rather than passing a launcher limit.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub memory_auto: bool,
     /// Extra JVM arguments, split on whitespace.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub jvm_args: String,
@@ -190,6 +193,21 @@ impl Instance {
 }
 
 impl JavaGame {
+    /// Heap limit for launch: absent means Java chooses. Existing unset values retain the
+    /// launcher's conservative default unless the player explicitly chooses no launcher limit.
+    pub fn heap_limit(&self, total_mb: u32) -> Option<u32> {
+        if self.memory_auto {
+            None
+        } else {
+            Some(self.memory_mb.unwrap_or_else(|| default_memory_mb(total_mb)))
+        }
+    }
+
+    pub fn set_heap_limit(&mut self, memory: Option<u32>) {
+        self.memory_mb = memory;
+        self.memory_auto = memory.is_none();
+    }
+
     /// What the mod browser installs for: its Minecraft version and its loader.
     pub fn target(&self) -> crate::browser::java_instance::Target {
         crate::browser::java_instance::Target {
@@ -207,6 +225,10 @@ impl JavaGame {
 /// exactly as picked.
 pub fn default_memory_mb(total_mb: u32) -> u32 {
     (total_mb / 2 / 256 * 256).clamp(1024, 4096)
+}
+
+fn is_false(value: &bool) -> bool {
+    !value
 }
 
 fn is_zero(n: &u64) -> bool {

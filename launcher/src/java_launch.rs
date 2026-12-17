@@ -57,7 +57,7 @@ pub struct Launch<'a> {
     pub natives: &'a Path,
     /// The `java` program.
     pub java: &'a Path,
-    pub memory_mb: u32,
+    pub memory_mb: Option<u32>,
     /// The player's own JVM arguments.
     pub jvm_args: &'a [String],
     pub player: &'a Player,
@@ -442,11 +442,12 @@ pub fn command(version: &Value, launch: &Launch) -> Result<Command, String> {
         ),
         ("launcher_version", env!("CARGO_PKG_VERSION").into()),
     ]);
-    let mut jvm = vec![
-        format!("-Xmx{}M", launch.memory_mb),
-        // Whatever the logging setup, never look names up in log messages.
-        "-Dlog4j2.formatMsgNoLookups=true".to_string(),
-    ];
+    let mut jvm = Vec::new();
+    if let Some(memory_mb) = launch.memory_mb {
+        jvm.push(format!("-Xmx{memory_mb}M"));
+    }
+    // Whatever the logging setup, never look names up in log messages.
+    jvm.push("-Dlog4j2.formatMsgNoLookups=true".to_string());
     let logging = &version["logging"]["client"];
     if let (Some(arg), Some(file)) = (logging["argument"].as_str(), logging["file"]["id"].as_str())
     {

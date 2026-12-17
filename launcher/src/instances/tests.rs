@@ -300,6 +300,20 @@ fn a_new_java_instance_keeps_half_the_computers_memory_for_everything_else() {
 }
 
 #[test]
+fn java_heap_choice_preserves_existing_defaults_and_round_trips() {
+    let mut game: JavaGame = serde_json::from_str(r#"{"minecraft":"26.3"}"#).unwrap();
+    assert_eq!(game.heap_limit(4096), Some(2048));
+    game.set_heap_limit(None);
+    assert_eq!(game.heap_limit(4096), None);
+    let saved = serde_json::to_string(&game).unwrap();
+    let mut restored: JavaGame = serde_json::from_str(&saved).unwrap();
+    assert_eq!(restored.heap_limit(4096), None);
+    restored.set_heap_limit(Some(1024));
+    assert_eq!(restored.heap_limit(4096), Some(1024));
+    assert!(!restored.memory_auto);
+}
+
+#[test]
 fn play_time_reads_as_minutes_then_hours() {
     let t = |s| play_time(Duration::from_secs(s));
     assert_eq!(t(59), "under a minute");
