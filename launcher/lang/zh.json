@@ -320,6 +320,8 @@
   "No limit": "无限制",
   "limited to {mb} MB": "限制为 {mb} MB",
   "Saved: the next Play uses at most {mb} MB.": "已保存：下次游戏最多使用 {mb} MB。",
+  "Saved: Java chooses its heap size on the next Play.": "已保存：下次启动时由 Java 选择堆大小。",
+  "No limit lets Java choose its own heap size; Java may still impose a limit.": "无限制时由 Java 选择堆大小；Java 仍可能设置限制。",
   "Saved: no memory limit on the next Play.": "已保存：下次游戏不限制内存。",
   "Type a number of MB like 4096, or 4gb, or leave it empty for no limit.": "请输入 MB 数值（如 4096）或 4gb，留空表示不限制。",
   "The game stays under this. Very low values make it slower, and it crashes only if it can't run at all. Change it while playing with /ramlimit.": "游戏会保持在此值之下。数值过低会使游戏变慢，只有完全无法运行时才会崩溃。游戏中可用 /ramlimit 修改。",

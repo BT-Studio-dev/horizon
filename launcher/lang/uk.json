@@ -320,6 +320,8 @@
   "No limit": "Без обмеження",
   "limited to {mb} MB": "обмежено {mb} МБ",
   "Saved: the next Play uses at most {mb} MB.": "Збережено: наступний запуск використає не більше {mb} МБ.",
+  "Saved: Java chooses its heap size on the next Play.": "Збережено: під час наступного запуску Java вибере розмір купи.",
+  "No limit lets Java choose its own heap size; Java may still impose a limit.": "Без обмеження Java сама вибирає розмір купи; Java все одно може встановити ліміт.",
   "Saved: no memory limit on the next Play.": "Збережено: під час наступного запуску пам'ять не обмежена.",
   "Type a number of MB like 4096, or 4gb, or leave it empty for no limit.": "Введіть число МБ, наприклад 4096 або 4gb, або залиште порожнім, щоб не обмежувати.",
   "The game stays under this. Very low values make it slower, and it crashes only if it can't run at all. Change it while playing with /ramlimit.": "Гра не перевищує це значення. За дуже низьких значень вона працює повільніше й вилітає, лише якщо зовсім не може працювати. Змінити його під час гри можна командою /ramlimit.",

@@ -259,7 +259,7 @@ impl Launcher {
             .then(|| text(theme::LABEL).text_color(t.ink_soft).child("MB"));
         let input = self.field(Field::MemoryLimit, tr("No limit"), 120., cx);
         let about = match java {
-            Some(_) => "Maximum Java heap (-Xmx). No limit lets Java choose its own heap size; Java may still impose a limit. Set it too low and the game can crash.",
+            Some(_) => "How much memory Java may use (-Xmx). Set it too low and the game can crash.",
             None => "The game stays under this. Very low values make it slower, and it crashes only if it can't run at all. Change it while playing with /ramlimit.",
         };
         let track = div()
@@ -347,6 +347,11 @@ impl Launcher {
                 )
                 .child(track)
                 .child(text(theme::CAPTION).text_color(t.muted).child(tr(about)))
+                .children(java.map(|_| {
+                    text(theme::CAPTION).text_color(t.muted).child(tr(
+                        "No limit lets Java choose its own heap size; Java may still impose a limit.",
+                    ))
+                }))
                 .children(result),
         )
     }

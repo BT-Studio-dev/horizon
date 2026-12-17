@@ -556,6 +556,8 @@
   "No limit": "Sem limite",
   "limited to {mb} MB": "limitado a {mb} MB",
   "Saved: the next Play uses at most {mb} MB.": "Salvo: a próxima partida usa no máximo {mb} MB.",
+  "Saved: Java chooses its heap size on the next Play.": "Salvo: o Java escolherá o tamanho do heap na próxima partida.",
+  "No limit lets Java choose its own heap size; Java may still impose a limit.": "Sem limite, o Java escolhe o tamanho do heap; ele ainda pode impor um limite.",
   "Saved: no memory limit on the next Play.": "Salvo: sem limite de memória na próxima partida.",
   "Type a number of MB like 4096, or 4gb, or leave it empty for no limit.": "Digite um número de MB como 4096, ou 4gb, ou deixe vazio para não ter limite.",
   "The game stays under this. Very low values make it slower, and it crashes only if it can't run at all. Change it while playing with /ramlimit.": "O jogo fica abaixo deste valor. Valores muito baixos o deixam mais lento, e ele só falha se não conseguir rodar de jeito nenhum. Altere durante a partida com /ramlimit.",

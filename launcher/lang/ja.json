@@ -556,6 +556,8 @@
   "No limit": "制限なし",
   "limited to {mb} MB": "{mb} MB に制限",
   "Saved: the next Play uses at most {mb} MB.": "保存しました: 次回のプレイでは最大 {mb} MB を使用します。",
+  "Saved: Java chooses its heap size on the next Play.": "保存しました: 次回の起動時は Java がヒープサイズを選択します。",
+  "No limit lets Java choose its own heap size; Java may still impose a limit.": "制限なしの場合、Java がヒープサイズを選択します。Java 自体の制限は残ります。",
   "Saved: no memory limit on the next Play.": "保存しました: 次回のプレイではメモリを制限しません。",
   "Type a number of MB like 4096, or 4gb, or leave it empty for no limit.": "4096 のような MB の数値か 4gb を入力してください。制限しない場合は空欄にします。",
   "The game stays under this. Very low values make it slower, and it crashes only if it can't run at all. Change it while playing with /ramlimit.": "ゲームはこの値を超えません。値が非常に低いと遅くなり、まったく動作できない場合にのみクラッシュします。プレイ中は /ramlimit で変更できます。",
